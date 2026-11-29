@@ -2,13 +2,39 @@
 
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { safeMobileReturnPath } from "./return-path";
 
 declare global {
   interface Window {
     ReactNativeWebView?: { postMessage(message: string): void };
   }
+}
+
+const ticketAttempts = new Map<string, Promise<string | null>>();
+
+function formatAuthError(err: unknown): string {
+  if (typeof err === "object" && err !== null && "errors" in err) {
+    const errors = (err as { errors?: unknown }).errors;
+    if (Array.isArray(errors) && errors.length > 0) {
+      const first = errors[0] as {
+        code?: unknown;
+        message?: unknown;
+        longMessage?: unknown;
+      };
+      const code = typeof first?.code === "string" ? first.code : "";
+      const msg =
+        typeof first?.longMessage === "string"
+          ? first.longMessage
+          : typeof first?.message === "string"
+            ? first.message
+            : "";
+      if (code && msg) return `${code}: ${msg}`;
+      if (code || msg) return code || msg;
+    }
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return "Unknown error";
 }
 
 function nativeMessage(type: "REQUEST_AUTH") {
@@ -32,28 +58,47 @@ function MobileAuthContent() {
     return `${url.pathname}${url.search}${url.hash}`;
   }, [returnPath]);
 
-  const redemptionStarted = useRef(false);
-
   useEffect(() => {
     if (!isLoaded) return;
     if (!ticket || !client || !setActive) return;
-    if (redemptionStarted.current) return;
-    redemptionStarted.current = true;
 
-    void (async () => {
-      try {
-        if (isSignedIn) await setActive({ session: null });
-        const result = await client.signIn.create({
-          strategy: "ticket",
-          ticket,
-        });
-        if (!result.createdSessionId) throw new Error("Ticket not accepted");
-        await setActive({ session: result.createdSessionId });
-        window.location.replace(target);
-      } catch {
-        setError("This sign-in link expired. Return to the app and try again.");
+    let cancelled = false;
+    let attempt = ticketAttempts.get(ticket);
+
+    if (!attempt) {
+      attempt = (async () => {
+        try {
+          if (isSignedIn) {
+            await setActive({ session: null, navigate: async () => {} });
+          }
+          const result = await client.signIn.create({
+            strategy: "ticket",
+            ticket,
+          });
+          if (!result.createdSessionId) throw new Error("Ticket not accepted");
+          await setActive({
+            session: result.createdSessionId,
+            navigate: async () => {},
+          });
+          window.location.replace(target);
+          return null;
+        } catch (err) {
+          const detail = formatAuthError(err);
+          return `This sign-in link expired. Return to the app and try again. (${detail})`;
+        }
+      })();
+      ticketAttempts.set(ticket, attempt);
+    }
+
+    void attempt.then((errMsg) => {
+      if (!cancelled && errMsg) {
+        setError(errMsg);
       }
-    })();
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [client, isLoaded, isSignedIn, setActive, target, ticket]);
 
   const displayError =
