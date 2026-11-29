@@ -43,7 +43,7 @@ function nativeMessage(type: "REQUEST_AUTH") {
 
 function MobileAuthContent() {
   const { isLoaded, isSignedIn } = useAuth();
-  const { client, setActive } = useClerk();
+  const { client, setActive, signOut } = useClerk();
   const params = useSearchParams();
   const [error, setError] = useState("");
   const ticket = params.get("ticket");
@@ -68,8 +68,8 @@ function MobileAuthContent() {
     if (!attempt) {
       attempt = (async () => {
         try {
-          if (isSignedIn) {
-            await setActive({ session: null, navigate: async () => {} });
+          if (isSignedIn || client.sessions.length > 0) {
+            await signOut(() => {});
           }
           const result = await client.signIn.create({
             strategy: "ticket",
@@ -99,7 +99,7 @@ function MobileAuthContent() {
     return () => {
       cancelled = true;
     };
-  }, [client, isLoaded, isSignedIn, setActive, target, ticket]);
+  }, [client, isLoaded, isSignedIn, setActive, signOut, target, ticket]);
 
   const displayError =
     error ||
