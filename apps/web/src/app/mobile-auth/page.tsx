@@ -11,6 +11,32 @@ declare global {
   }
 }
 
+const redeemedTickets = new Set<string>();
+
+function formatAuthError(err: unknown): string {
+  if (typeof err === "object" && err !== null && "errors" in err) {
+    const errors = (err as { errors?: unknown }).errors;
+    if (Array.isArray(errors) && errors.length > 0) {
+      const first = errors[0] as {
+        code?: unknown;
+        message?: unknown;
+        longMessage?: unknown;
+      };
+      const code = typeof first?.code === "string" ? first.code : "";
+      const msg =
+        typeof first?.longMessage === "string"
+          ? first.longMessage
+          : typeof first?.message === "string"
+            ? first.message
+            : "";
+      if (code && msg) return `${code}: ${msg}`;
+      if (code || msg) return code || msg;
+    }
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return "Unknown error";
+}
+
 function nativeMessage(type: "REQUEST_AUTH") {
   window.ReactNativeWebView?.postMessage(JSON.stringify({ type }));
 }
@@ -37,21 +63,30 @@ function MobileAuthContent() {
   useEffect(() => {
     if (!isLoaded) return;
     if (!ticket || !client || !setActive) return;
-    if (redemptionStarted.current) return;
+    if (redemptionStarted.current || redeemedTickets.has(ticket)) return;
     redemptionStarted.current = true;
+    redeemedTickets.add(ticket);
 
     void (async () => {
       try {
-        if (isSignedIn) await setActive({ session: null });
+        if (isSignedIn) {
+          await setActive({ session: null, navigate: async () => {} });
+        }
         const result = await client.signIn.create({
           strategy: "ticket",
           ticket,
         });
         if (!result.createdSessionId) throw new Error("Ticket not accepted");
-        await setActive({ session: result.createdSessionId });
+        await setActive({
+          session: result.createdSessionId,
+          navigate: async () => {},
+        });
         window.location.replace(target);
-      } catch {
-        setError("This sign-in link expired. Return to the app and try again.");
+      } catch (err) {
+        const detail = formatAuthError(err);
+        setError(
+          `This sign-in link expired. Return to the app and try again. (${detail})`,
+        );
       }
     })();
   }, [client, isLoaded, isSignedIn, setActive, target, ticket]);
