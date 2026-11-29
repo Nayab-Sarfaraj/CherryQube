@@ -77,9 +77,12 @@ export default function CreationDetailRoute() {
 
   useEffect(() => {
     if (!player) return;
-    const sub = player.addListener?.("playingChange", (payload: { isPlaying: boolean }) => {
-      userPausedRef.current = !payload.isPlaying;
-    });
+    const sub = player.addListener?.(
+      "playingChange",
+      (payload: { isPlaying: boolean }) => {
+        userPausedRef.current = !payload.isPlaying;
+      },
+    );
     return () => {
       sub?.remove?.();
     };
@@ -121,7 +124,10 @@ export default function CreationDetailRoute() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } else {
-      Alert.alert("Unable to copy", "Could not copy the link to your clipboard.");
+      Alert.alert(
+        "Unable to copy",
+        "Could not copy the link to your clipboard.",
+      );
     }
   };
 

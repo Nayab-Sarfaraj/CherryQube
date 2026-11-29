@@ -126,10 +126,7 @@ export function createRenderService(deps: typeof defaultDependencies) {
         try {
           const lambda = deps.getLambdaClient();
           if (lambda.cancelRender) {
-            await lambda.cancelRender(
-              submitted.renderId,
-              submitted.bucketName,
-            );
+            await lambda.cancelRender(submitted.renderId, submitted.bucketName);
             cancelled = true;
           }
         } catch (cancelError) {
@@ -244,9 +241,11 @@ export function createRenderService(deps: typeof defaultDependencies) {
             posterKey,
           });
           if (deps.publishResults) {
-            await deps.publishResults(job.ownerClerkId, id).catch(() =>
-              log("error", "render.publication-deferred", { renderId: id }),
-            );
+            await deps
+              .publishResults(job.ownerClerkId, id)
+              .catch(() =>
+                log("error", "render.publication-deferred", { renderId: id }),
+              );
           }
           return recovered;
         }
@@ -269,10 +268,11 @@ export function createRenderService(deps: typeof defaultDependencies) {
     );
 
     const submittedAt =
-      job.submittedAt || job.startedAt || (job as { createdAt?: Date }).createdAt;
+      job.submittedAt ||
+      job.startedAt ||
+      (job as { createdAt?: Date }).createdAt;
     const isPastBuffer =
-      submittedAt &&
-      Date.now() - new Date(submittedAt).getTime() >= 600000;
+      submittedAt && Date.now() - new Date(submittedAt).getTime() >= 600000;
 
     if (isPastBuffer) {
       log("warn", "render.uncertain.blocked", {
@@ -295,8 +295,7 @@ export function createRenderService(deps: typeof defaultDependencies) {
     if (item.status === "submission_uncertain") {
       return reconcileUncertainJob(item);
     }
-    if (item.status !== "rendering" || !item.lambdaRenderId)
-      return item;
+    if (item.status !== "rendering" || !item.lambdaRenderId) return item;
 
     const id = String(item._id);
     const lambdaRenderId = item.lambdaRenderId;
@@ -345,9 +344,11 @@ export function createRenderService(deps: typeof defaultDependencies) {
         );
         if (updated) {
           if (deps.publishResults) {
-            await deps.publishResults(owner, id).catch(() =>
-              log("error", "render.publication-deferred", { renderId: id }),
-            );
+            await deps
+              .publishResults(owner, id)
+              .catch(() =>
+                log("error", "render.publication-deferred", { renderId: id }),
+              );
           }
           return updated;
         }
@@ -408,8 +409,10 @@ export function createRenderService(deps: typeof defaultDependencies) {
         const lambdaEnabled = Boolean(deps.isLambdaEnabled?.());
         if (lambdaEnabled) {
           const cutoff = new Date(Date.now() - 600000);
-          const expiredLambda =
-            await deps.renders.findExpiredLambdaRenders?.(cutoff, 10);
+          const expiredLambda = await deps.renders.findExpiredLambdaRenders?.(
+            cutoff,
+            10,
+          );
           if (expiredLambda?.length) {
             await pMap(
               expiredLambda,
@@ -420,11 +423,7 @@ export function createRenderService(deps: typeof defaultDependencies) {
 
           const uncertainJobs = await deps.renders.findUncertainJobs?.(10);
           if (uncertainJobs?.length) {
-            await pMap(
-              uncertainJobs,
-              (job) => reconcileUncertainJob(job),
-              3,
-            );
+            await pMap(uncertainJobs, (job) => reconcileUncertainJob(job), 3);
           }
         }
         await deps.renders.sweep(!lambdaEnabled);
@@ -543,9 +542,11 @@ export function createRenderService(deps: typeof defaultDependencies) {
 
       if (item.status === "ready") {
         if (deps.publishResults) {
-          await deps.publishResults(owner, id).catch(() =>
-            log("error", "render.publication-deferred", { renderId: id }),
-          );
+          await deps
+            .publishResults(owner, id)
+            .catch(() =>
+              log("error", "render.publication-deferred", { renderId: id }),
+            );
         }
       }
       return item;

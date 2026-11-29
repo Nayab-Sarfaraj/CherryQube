@@ -624,11 +624,8 @@ describe("render safeguards", () => {
       renderId: "remote-render-123",
       bucketName: "remote-bucket",
     });
-    let dbStatus:
-      | "queued"
-      | "submission_uncertain"
-      | "rendering"
-      | "failed" = "queued";
+    let dbStatus: "queued" | "submission_uncertain" | "rendering" | "failed" =
+      "queued";
     let attempts = 0;
 
     const renders = {
@@ -740,9 +737,7 @@ describe("render safeguards", () => {
 
   it("coalesces global sweep and does not run global sweep on get", async () => {
     const sweepFn = vi.fn().mockResolvedValue(undefined);
-    const findExpiredLambdaRenders = vi
-      .fn()
-      .mockResolvedValue([]);
+    const findExpiredLambdaRenders = vi.fn().mockResolvedValue([]);
     const renders = {
       get: vi.fn().mockResolvedValue({
         _id: "1".repeat(24),
