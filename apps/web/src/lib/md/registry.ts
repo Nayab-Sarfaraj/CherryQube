@@ -223,6 +223,43 @@ ${seller} handles the information needed to create, render, and share your greet
 `;
 }
 
+function renderDeleteAccount(): string {
+  const seller = siteConfig.getSellerName();
+  return `${heading(1, "Delete Account & Personal Data · CherryQube")}
+
+${blockquote("Account and personal data deletion instructions for CherryQube users and reviewers.")}
+
+Canonical: ${absoluteUrl("/delete-account")}
+Last updated: ${formatDate(LAST_UPDATED)}
+
+## Developer & App Information
+
+- **App:** CherryQube
+- **Developer / Operator:** ${seller}
+
+## How to Request Account Deletion
+
+1. Visit the online deletion page at ${link(absoluteUrl("/delete-account"), absoluteUrl("/delete-account"))}.
+2. Enter the email address associated with your account (your Google sign-in or account email).
+3. Optionally provide a reason for deletion.
+4. Submit the request.
+
+Alternatively, in the mobile app, navigate to **Account → Delete Account**.
+
+## What Data is Deleted
+
+- User profile and authentication records (Clerk)
+- Greeting card and video invitation creations and drafts
+- Guest lists and RSVP invitation tokens
+- Uploaded photos and generated video renders
+
+## Retention Periods
+
+- **Account data and media:** Deleted within 30 days of submission (or immediately upon automated processing).
+- **Billing / Financial records:** Kept up to 7 years in compliance with statutory financial and tax obligations.
+`;
+}
+
 function renderSupport(): string {
   const seller = siteConfig.getSellerName();
   const supportEmail = siteConfig.getSupportEmail();
@@ -348,6 +385,15 @@ export function listMarkdownRoutes(): MarkdownRouteEntry[] {
       inFull: true,
     },
     {
+      path: "/delete-account",
+      title: "Delete Account & Data · CherryQube",
+      description:
+        "Account and personal data deletion instructions for users and reviewers.",
+      lastModified: LAST_UPDATED,
+      section: "legal",
+      inFull: true,
+    },
+    {
       path: "/support",
       title: "Support & Help · CherryQube",
       description:
@@ -401,6 +447,14 @@ export async function renderMarkdownRoute(rawPath: string): Promise<{
       markdown: renderPrivacy(),
       lastModified: LAST_UPDATED,
       canonicalPath: "/privacy",
+    };
+  }
+
+  if (clean === "/delete-account") {
+    return {
+      markdown: renderDeleteAccount(),
+      lastModified: LAST_UPDATED,
+      canonicalPath: "/delete-account",
     };
   }
 
