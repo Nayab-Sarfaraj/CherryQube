@@ -5,7 +5,9 @@ export interface CreationStatusBadgeInfo {
   label: string;
 }
 
-export function getCreationStatusBadge(status?: string): CreationStatusBadgeInfo {
+export function getCreationStatusBadge(
+  status?: string,
+): CreationStatusBadgeInfo {
   const normalized = status?.toLowerCase();
   if (normalized === "queued" || normalized === "rendering") {
     return { variant: "rendering", label: "Rendering" };

@@ -3,7 +3,8 @@ import { sweep } from "./render.router";
 import * as renderService from "./render.service";
 
 vi.mock("./render.service", async () => {
-  const actual = await vi.importActual<typeof renderService>("./render.service");
+  const actual =
+    await vi.importActual<typeof renderService>("./render.service");
   return {
     ...actual,
     sweepRenders: vi.fn().mockResolvedValue(undefined),

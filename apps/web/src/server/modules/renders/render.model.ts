@@ -9,12 +9,7 @@ export interface RenderRecord {
   invitationId: string;
   invitationIds: string[];
   propsHash: string;
-  status:
-    | "queued"
-    | "rendering"
-    | "ready"
-    | "failed"
-    | "submission_uncertain";
+  status: "queued" | "rendering" | "ready" | "failed" | "submission_uncertain";
   input: InvitationInput;
   fileUrl?: string;
   posterUrl?: string;
@@ -45,13 +40,7 @@ const schema = new Schema<RenderRecord>(
     propsHash: { type: String, required: true },
     status: {
       type: String,
-      enum: [
-        "queued",
-        "rendering",
-        "ready",
-        "failed",
-        "submission_uncertain",
-      ],
+      enum: ["queued", "rendering", "ready", "failed", "submission_uncertain"],
       default: "queued",
     },
     input: { type: Schema.Types.Mixed, required: true },

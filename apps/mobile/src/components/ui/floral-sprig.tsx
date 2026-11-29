@@ -8,10 +8,7 @@ type FloralSprigProps = {
   style?: StyleProp<ImageStyle | ViewStyle>;
 };
 
-export function FloralSprig({
-  size = 40,
-  style,
-}: FloralSprigProps) {
+export function FloralSprig({ size = 40, style }: FloralSprigProps) {
   return (
     <Image
       source={require("../../../assets/images/brand-logo.png")}

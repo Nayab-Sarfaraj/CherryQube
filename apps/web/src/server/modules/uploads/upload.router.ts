@@ -63,8 +63,7 @@ export async function create(request: Request) {
     );
   } catch (error) {
     log("error", "upload.failed", {
-      error:
-        error instanceof Error ? error.message.slice(0, 500) : "unknown",
+      error: error instanceof Error ? error.message.slice(0, 500) : "unknown",
       operation,
       s3Enabled: s3StorageEnabled,
     });

@@ -75,11 +75,11 @@ export function computeSha256Buffer(data: unknown): ArrayBuffer {
         (w[i] =
           i < 16
             ? w[i] | 0
-            : ((w[i - 16] +
+            : (w[i - 16] +
                 (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
                 w[i - 7] +
                 (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
-              0));
+              0);
       const temp2 =
         (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
         ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
@@ -183,7 +183,9 @@ export function installCryptoSubtlePolyfill(target: {
           typeof algorithm === "string"
             ? algorithm
             : (algorithm as { name?: string })?.name;
-        const normalized = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const normalized = String(raw || "")
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "");
         if (normalized === "SHA256") {
           return Promise.resolve(computeSha256Buffer(data));
         }

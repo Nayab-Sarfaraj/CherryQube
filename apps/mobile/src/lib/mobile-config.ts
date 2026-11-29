@@ -168,4 +168,3 @@ export function resolveMediaUrl(
     return trimmed;
   }
 }
-
