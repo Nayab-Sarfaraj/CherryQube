@@ -2,7 +2,7 @@
 
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { safeMobileReturnPath } from "./return-path";
 
 declare global {
@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-const redeemedTickets = new Set<string>();
+const ticketAttempts = new Map<string, Promise<string | null>>();
 
 function formatAuthError(err: unknown): string {
   if (typeof err === "object" && err !== null && "errors" in err) {
@@ -58,37 +58,47 @@ function MobileAuthContent() {
     return `${url.pathname}${url.search}${url.hash}`;
   }, [returnPath]);
 
-  const redemptionStarted = useRef(false);
-
   useEffect(() => {
     if (!isLoaded) return;
     if (!ticket || !client || !setActive) return;
-    if (redemptionStarted.current || redeemedTickets.has(ticket)) return;
-    redemptionStarted.current = true;
-    redeemedTickets.add(ticket);
 
-    void (async () => {
-      try {
-        if (isSignedIn) {
-          await setActive({ session: null, navigate: async () => {} });
+    let cancelled = false;
+    let attempt = ticketAttempts.get(ticket);
+
+    if (!attempt) {
+      attempt = (async () => {
+        try {
+          if (isSignedIn) {
+            await setActive({ session: null, navigate: async () => {} });
+          }
+          const result = await client.signIn.create({
+            strategy: "ticket",
+            ticket,
+          });
+          if (!result.createdSessionId) throw new Error("Ticket not accepted");
+          await setActive({
+            session: result.createdSessionId,
+            navigate: async () => {},
+          });
+          window.location.replace(target);
+          return null;
+        } catch (err) {
+          const detail = formatAuthError(err);
+          return `This sign-in link expired. Return to the app and try again. (${detail})`;
         }
-        const result = await client.signIn.create({
-          strategy: "ticket",
-          ticket,
-        });
-        if (!result.createdSessionId) throw new Error("Ticket not accepted");
-        await setActive({
-          session: result.createdSessionId,
-          navigate: async () => {},
-        });
-        window.location.replace(target);
-      } catch (err) {
-        const detail = formatAuthError(err);
-        setError(
-          `This sign-in link expired. Return to the app and try again. (${detail})`,
-        );
+      })();
+      ticketAttempts.set(ticket, attempt);
+    }
+
+    void attempt.then((errMsg) => {
+      if (!cancelled && errMsg) {
+        setError(errMsg);
       }
-    })();
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [client, isLoaded, isSignedIn, setActive, target, ticket]);
 
   const displayError =
