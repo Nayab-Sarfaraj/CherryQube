@@ -260,6 +260,48 @@ Alternatively, in the mobile app, navigate to **Account → Delete Account**.
 `;
 }
 
+function renderDeleteData(): string {
+  const supportEmail = siteConfig.getSupportEmail();
+  return `${heading(1, "Delete Your Data – CherryQube")}
+
+${blockquote("Delete individual greeting cards and video invitations without deleting your CherryQube account.")}
+
+Canonical: ${absoluteUrl("/delete-data")}
+Last updated: ${formatDate(LAST_UPDATED)}
+
+## How to Delete Your Data
+
+1. Open CherryQube and sign in.
+2. Navigate to the Dashboard.
+3. Locate the greeting card or video invitation you want to delete.
+4. Select Delete and confirm the deletion.
+
+## What Data Is Deleted
+
+- Saved drafts and creation details
+- Generated greeting cards and video invitations
+- Exported videos and poster images
+- Associated guest information, guest links, and RSVP links
+- Uploaded photos no longer associated with another creation, after the cleanup period below
+
+## What Data Is Retained
+
+Deleting a creation does not delete your account. Your name, email address, and CherryQube user ID remain available so you can continue using the service.
+
+## Data Retention Period
+
+Confirmation removes the selected creation, its guest information, and its generated render files from CherryQube's live database and media storage as part of the deletion process. An uploaded photo that is no longer used by any other creation is removed by the existing cleanup process after seven days. CherryQube does not maintain a separate application-level backup archive for deleted creation content. Infrastructure-provider backup retention, if enabled for disaster recovery, follows that provider's configured lifecycle rather than a separate CherryQube deletion schedule.
+
+## Account Deletion
+
+To permanently delete your full account and associated data, visit ${link("Delete account", absoluteUrl("/delete-account"))}.
+
+## Contact Information
+
+For deletion-related help, contact ${link(supportEmail, `mailto:${supportEmail}`)}.
+`;
+}
+
 function renderSupport(): string {
   const seller = siteConfig.getSellerName();
   const supportEmail = siteConfig.getSupportEmail();
@@ -394,6 +436,15 @@ export function listMarkdownRoutes(): MarkdownRouteEntry[] {
       inFull: true,
     },
     {
+      path: "/delete-data",
+      title: "Delete Your Data – CherryQube",
+      description:
+        "Instructions for deleting an individual creation and associated content without deleting an account.",
+      lastModified: LAST_UPDATED,
+      section: "legal",
+      inFull: true,
+    },
+    {
       path: "/support",
       title: "Support & Help · CherryQube",
       description:
@@ -455,6 +506,14 @@ export async function renderMarkdownRoute(rawPath: string): Promise<{
       markdown: renderDeleteAccount(),
       lastModified: LAST_UPDATED,
       canonicalPath: "/delete-account",
+    };
+  }
+
+  if (clean === "/delete-data") {
+    return {
+      markdown: renderDeleteData(),
+      lastModified: LAST_UPDATED,
+      canonicalPath: "/delete-data",
     };
   }
 

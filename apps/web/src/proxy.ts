@@ -24,6 +24,7 @@ const NEGOTIATION_ALLOWLIST = [
   "/",
   "/terms",
   "/privacy",
+  "/delete-data",
   "/support",
   "/create",
 ];
