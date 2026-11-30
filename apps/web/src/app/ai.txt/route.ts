@@ -38,6 +38,7 @@ canonical_domain: ${baseUrl}
 included: /
 included: /terms
 included: /privacy
+included: /delete-data
 included: /support
 included: /create/*
 excluded: /c/*

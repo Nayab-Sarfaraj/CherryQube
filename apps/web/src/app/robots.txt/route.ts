@@ -27,6 +27,7 @@ User-agent: Applebot-Extended
 Allow: /
 Allow: /terms
 Allow: /privacy
+Allow: /delete-data
 Allow: /support
 Allow: /create/
 Disallow: /c/
@@ -49,6 +50,7 @@ User-agent: *
 Allow: /
 Allow: /terms
 Allow: /privacy
+Allow: /delete-data
 Allow: /support
 Allow: /create/
 Disallow: /c/

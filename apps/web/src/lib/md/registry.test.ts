@@ -86,6 +86,10 @@ describe("Markdown Route Registry Coverage", () => {
     expect(privacy).not.toBeNull();
     expect(privacy?.markdown).toContain("# Privacy Notice");
 
+    const deleteData = await renderMarkdownRoute("/delete-data");
+    expect(deleteData).not.toBeNull();
+    expect(deleteData?.markdown).toContain("# Delete Your Data");
+
     const support = await renderMarkdownRoute("/support");
     expect(support).not.toBeNull();
     expect(support?.markdown).toContain("# Support & Help");

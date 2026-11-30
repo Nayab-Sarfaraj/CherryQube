@@ -36,6 +36,7 @@ ${templates
 ## Legal & Policies
 - [Terms of Service](${absoluteUrl("/terms.md")}): Service terms, acceptable use, export credit packs, and merchant of record.
 - [Privacy Notice](${absoluteUrl("/privacy.md")}): Data handling, guest token security, and Anthropic AI usage disclosure.
+- [Delete Your Data](${absoluteUrl("/delete-data.md")}): Instructions for deleting an individual creation without deleting an account.
 `;
 
   return new Response(body, {
