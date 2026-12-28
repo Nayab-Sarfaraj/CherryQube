@@ -23,7 +23,7 @@
     "@remotion/lambda": "4.0.549",
     "@remotion/player": "^4.0.549",
     "@remotion/renderer": "4.0.549",
-    "@tanstack/react-query": "^5.0.0",
+    "@tanstack/react-query": "^5.108.9",
     "mongoose": "^9.0.0",
     "next": "^16.5.1",
     "react": "19.3.0",
